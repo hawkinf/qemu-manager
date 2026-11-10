@@ -539,7 +539,7 @@ PRESET_JSON='{
   "Alpine / Minimo": {"Arch":"x86_64 (64-bit)","Disk":"alpine.qcow2","Size":"10G","Ram":"1G","Cpus":"1","CpuModel":"host","Machine":"q35","DiskIf":"virtio","Nic":"virtio-net-pci","Vga":"virtio","Usb":true},
   "RISC-V 64": {"Arch":"riscv64","Disk":"riscv.qcow2","Size":"20G","Ram":"2G","Cpus":"2","CpuModel":"rv64","Machine":"virt","DiskIf":"virtio","Nic":"virtio-net-pci","Vga":"virtio","Usb":true},
   "Ubuntu ARM64": {"Arch":"aarch64 (ARM 64-bit)","Disk":"ubuntu-arm.qcow2","Size":"40G","Ram":"4G","Cpus":"4","CpuModel":"cortex-a72","Machine":"virt","DiskIf":"virtio","Nic":"virtio-net-pci","Vga":"virtio","Usb":true,"Rng":true},
-  "Teste PXE (rede interna)": {"Arch":"x86_64 (64-bit)","Disk":"pxe-test.qcow2","Size":"2G","Ram":"2G","Cpus":"2","CpuModel":"qemu64","Machine":"q35","DiskIf":"none","Nic":"e1000","Boot":"n","BootMenu":true,"Vga":"std","Usb":true,"Rng":false,"NetMode":"bridge","TapIf":"br0","Mac":"52:54:00:12:34:56"}
+  "Teste PXE (rede interna)": {"Arch":"x86_64 (64-bit)","Disk":"pxe-test.qcow2","Size":"2G","Ram":"4G","Cpus":"2","CpuModel":"qemu64","Machine":"q35","DiskIf":"none","Nic":"e1000","Boot":"n","BootMenu":true,"Vga":"std","Usb":true,"Rng":false,"NetMode":"bridge","TapIf":"br0","Mac":"52:54:00:12:34:56"}
 }'
 
 create_vm() {

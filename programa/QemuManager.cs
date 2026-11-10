@@ -212,7 +212,7 @@ public partial class Form1 : Form
         ["macOS (OpenCore x64)"] = new() { Arch = "x86_64 (64-bit)", Disk = "macos.qcow2", Size = "80G", Ram = "8G", Cpus = "4", CpuModel = "Penryn", Machine = "q35", DiskIf = "virtio", Nic = "virtio-net-pci", Vga = "virtio", Usb = true, Rng = true, Extra = "-device isa-applesmc,osk=\"ourhardworkbythesewordsguardedpleasedontsteal(c)AppleComputerInc\" -smbios type=2" },
         ["Teste PXE (rede interna)"] = new()
         {
-            Arch = "x86_64 (64-bit)", Disk = "pxe-test.qcow2", Size = "2G", Ram = "2G", Cpus = "2",
+            Arch = "x86_64 (64-bit)", Disk = "pxe-test.qcow2", Size = "2G", Ram = "4G", Cpus = "2",
             CpuModel = "qemu64", Machine = "q35", DiskIf = "none", Nic = "e1000",
             Boot = "n", BootMenu = true, Vga = "std", Usb = true, Rng = false,
             Virtio = "", Iso = "", NetMode = "tap", TapIf = "OpenVPN TAP-Windows6", Mac = "52:54:00:12:34:56"

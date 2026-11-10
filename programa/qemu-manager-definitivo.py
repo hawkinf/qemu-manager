@@ -139,7 +139,7 @@ PRESETS = {
         "extra": '-device isa-applesmc,osk="ourhardworkbythesewordsguardedpleasedontsteal(c)AppleComputerInc" -smbios type=2'
     },
     "Teste PXE (rede interna)": {
-        "arch": "x86_64 (64-bit)", "disk": "pxe-test.qcow2", "size": "2G", "ram": "2G", "cpus": "2",
+        "arch": "x86_64 (64-bit)", "disk": "pxe-test.qcow2", "size": "2G", "ram": "4G", "cpus": "2",
         "cpu_model": "qemu64", "machine": "q35", "disk_if": "none", "nic": "e1000",
         "boot": "n", "boot_menu": True, "vga": "std", "usb": True, "rng": False,
         "virtio": "", "iso": "", "net_mode": "tap",

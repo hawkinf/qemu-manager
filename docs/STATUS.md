@@ -4,7 +4,7 @@
 > ("Estado atual", "Pendências" e uma linha no "Log") **no mesmo commit** da mudança. Veja `AGENTS.md`.
 > Se o estado aqui divergir do código, o código vale — corrija este arquivo.
 
-Última atualização: 2026-11-10 (Grok 4.6) — PXE: perfil aplica ao selecionar; NAT (10.0.2.15) não é usado no boot de rede.
+Última atualização: 2026-11-10 (Grok 4.6) — perfil Teste PXE com 4G de RAM.
 
 ## Objetivo
 Gerenciador gráfico (WinForms) e scripts de máquinas virtuais QEMU, com perfis prontos para Windows, Linux, macOS e outras arquiteturas.
@@ -57,6 +57,7 @@ Linux: `bash programa/qemu-manager-linux.sh` (python3 + qemu-system + qemu-img).
 4. Atualize este arquivo e commite junto com a mudança.
 
 ## Log (mais recente primeiro; acrescente uma linha por tarefa)
+- 2026-11-10 — Grok 4.6 — Perfil **Teste PXE (rede interna)** com RAM 4G (era 2G). Validar: fechar o Python, abrir de novo, escolher o perfil — Hardware → RAM = 4G.
 - 2026-11-10 — Grok 4.6 — iPXE mostrou `10.0.2.15` / virtio-net: o Iniciar usou o perfil Windows 10 (NAT) em vez do TAP. Combo aplica o perfil na hora; boot PXE força TAP+e1000; se não houver Ponte de Rede, avisa `192.168.200.5` e abre `ncpa.cpl`. Validar: fechar Python, abrir de novo, escolher **Teste PXE (rede interna)** (campos mudam sozinhos), Iniciar — criar a ponte TAP+cabo quando o aviso aparecer.
 - 2026-11-10 — Grok 4.6 — Python: o Notebook com expand empurrava **Iniciar** para fora da janela (aba Extra cresceu com TAP). Agora o rodapé empacota antes; há **▶ Iniciar** na aba Principal e F5. Validar: fechar o Python, `python G:\vm\qemu-manager-definitivo.py`, ver o botão no rodapé e ao lado de Carregar.
 - 2026-11-10 — Grok 4.6 — Entrega: HANDOFF/AGENTS com paths reais; gitignore das cópias na raiz do clone; exe e Python em `G:\vm\`; push GitHub. Validar: `python G:\vm\qemu-manager-definitivo.py` e https://github.com/hawkinf/qemu-manager
