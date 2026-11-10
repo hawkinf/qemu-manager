@@ -44,6 +44,7 @@ Clone git: `G:\vm\programa`. Trabalho do usuário (discos/atalhos): `G:\vm\`. C�
 - Publish single-file: recursos precisam ser EmbeddedResource.
 - TPM (`swtpm-sock`) é Unix-socket; no Windows quase sempre precisa de outro backend.
 - WHPX só em guests x86/i386; ARM/RISC-V/PPC usam só `-machine`.
-- NAT (`-nic user`) não vê o PXE da LAN. PXE interno pede TAP em ponte com a placa física (`ncpa.cpl`) ou bridge Linux (`br0`).
+- NAT (`-nic user`) entrega `10.0.2.15` e não vê o PXE da LAN (`192.168.200.5`). PXE interno pede TAP em ponte com **cabo** (`ncpa.cpl`) ou bridge Linux (`br0`).
+- O combo de perfil aplica os campos na hora (`<<ComboboxSelected>>` / `SelectedIndexChanged`). Boot PXE recusa NAT e força TAP+e1000.
 - ifname TAP com espaço precisa de aspas **dentro** da string do netdev: `ifname="OpenVPN TAP-Windows6"`.
 - Não passar `-accel` junto com `-machine ...,accel=` — o QEMU recusa e sai na hora.

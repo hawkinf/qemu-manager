@@ -208,7 +208,8 @@ class QemuManager:
         self.preset_combo = ttk.Combobox(f_preset, values=list(PRESETS.keys()), width=40, state="readonly")
         self.preset_combo.pack(side="left", padx=4)
         self.preset_combo.set("Windows 10 x64")
-        ToolTip(self.preset_combo, "Perfis prontos com configurações recomendadas para cada sistema.")
+        self.preset_combo.bind("<<ComboboxSelected>>", lambda e: self.load_preset(self.preset_combo.get(), warn=False))
+        ToolTip(self.preset_combo, "Ao escolher o perfil, os campos são aplicados na hora.")
         b1 = ttk.Button(f_preset, text="Carregar", command=self.load_selected_preset)
         b1.pack(side="left", padx=4)
         ToolTip(b1, "Aplica o perfil selecionado nos campos.")
@@ -662,22 +663,14 @@ class QemuManager:
         self.extra_args.insert("1.0", cfg.get("extra", ""))
         self.on_arch_change()
 
-    def load_preset(self, name):
+    def load_preset(self, name, warn=True):
         if name in PRESETS:
             p = PRESETS[name].copy()
             if p.get("disk") and not os.path.isabs(p["disk"]):
                 p["disk"] = os.path.join(os.getcwd(), p["disk"])
             self.apply_config(p)
-            if name.startswith("Teste PXE"):
-                messagebox.showinfo(
-                    "PXE na LAN",
-                    "Este perfil usa TAP (não NAT) para alcançar o servidor PXE interno.\n\n"
-                    "Windows:\n"
-                    "1. Extra → TAP/bridge = OpenVPN TAP-Windows6\n"
-                    "2. Em ncpa.cpl, selecione o TAP e a placa da LAN (cabo) → Ponte de Rede\n"
-                    "3. Boot = Rede/PXE, NIC = e1000\n\n"
-                    "Linux: modo bridge e interface br0 (ou tap0)."
-                )
+            if warn and name.startswith("Teste PXE"):
+                self.status.config(text="PXE LAN: TAP + e1000. Servidor 192.168.200.5 — precisa ponte TAP+cabo.")
 
     def load_selected_preset(self):
         self.load_preset(self.preset_combo.get())
@@ -756,8 +749,72 @@ class QemuManager:
             return ["-boot", s]
         return ["-boot", "menu=on"] if menu else []
 
+    def _adapter_dump(self):
+        if os.name != "nt":
+            return ""
+        try:
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            return subprocess.check_output(
+                ["powershell", "-NoProfile", "-Command",
+                 "Get-NetAdapter | ForEach-Object { $_.Name + '|' + $_.Status + '|' + $_.InterfaceDescription }"],
+                text=True, timeout=10, creationflags=flags)
+        except Exception:
+            return ""
+
+    def _has_l2_bridge(self):
+        t = self._adapter_dump().lower()
+        return "mac bridge" in t or "ponte de rede" in t or "network bridge" in t
+
+    def prepare_pxe_lan(self, cfg):
+        pxe = cfg["boot"] in ("n", "once_n", "nc") or (
+            cfg["boot"] == "custom" and str(cfg.get("boot_custom", "")).startswith("n")
+        )
+        name = self.preset_combo.get()
+        if name.startswith("Teste PXE"):
+            pxe = True
+        if not pxe:
+            return cfg
+        if (cfg.get("net_mode") or "user") == "user":
+            cfg["net_mode"] = "tap"
+        if not (cfg.get("tap_if") or "").strip():
+            cfg["tap_if"] = "OpenVPN TAP-Windows6"
+        if cfg.get("nic") in ("", "none", "virtio-net-pci"):
+            cfg["nic"] = "e1000"
+        self.net_mode_var.set(cfg["net_mode"])
+        self.tap_if_var.set(cfg["tap_if"])
+        self.nic_var.set(cfg["nic"])
+        if os.name == "nt" and cfg["net_mode"] in ("tap", "bridge") and not self._has_l2_bridge():
+            msg = (
+                "O QEMU estava em NAT (10.0.2.15) e por isso não vê o PXE em 192.168.200.5.\n\n"
+                "A VM precisa da mesma LAN do cabo (192.168.200.111).\n"
+                "Crie a ponte:\n"
+                "1. Win+R → ncpa.cpl\n"
+                "2. Ctrl+clique: OpenVPN TAP-Windows6  e  cabo\n"
+                "3. Botão direito → Ponte de Rede\n\n"
+                "Sim = abrir ncpa.cpl (depois Iniciar de novo)\n"
+                "Não = iniciar TAP assim mesmo\n"
+                "Cancelar = voltar"
+            )
+            r = messagebox.askyesnocancel("PXE 192.168.200.5", msg)
+            if r is None:
+                return None
+            if r:
+                try:
+                    subprocess.Popen(["control", "ncpa.cpl"])
+                except Exception:
+                    os.startfile("ncpa.cpl")
+                self.status.config(text="Crie a ponte TAP+cabo em ncpa.cpl e clique Iniciar")
+                return None
+        return cfg
+
     def start_vm(self):
+        name = self.preset_combo.get()
+        if name.startswith("Teste PXE") and name in PRESETS:
+            self.load_preset(name, warn=False)
         cfg = self.get_current_config()
+        cfg = self.prepare_pxe_lan(cfg)
+        if cfg is None:
+            return
         disk = cfg["disk"]
         need_disk = (cfg.get("disk_if") or "virtio") != "none"
         if need_disk:
@@ -847,7 +904,7 @@ class QemuManager:
             else:
                 ifname_q = ifname
             if net_mode == "tap":
-                nd = f"tap,id=net0,ifname={ifname_q}"
+                nd = f"tap,id=net0,ifname={ifname_q},script=no,downscript=no"
             else:
                 nd = f"bridge,id=net0,br={ifname_q}"
             args += ["-netdev", nd, "-device", f"{nic_model},netdev=net0{mac_opt}{bootidx}"]

@@ -316,6 +316,11 @@ public partial class Form1 : Form
         tip.SetToolTip(cboPreset, "Perfis prontos com configurações recomendadas.");
         var btnLoad = new Button { Text = "Carregar", Location = new Point(btnX, y - 3), Size = new Size(90, 26) };
         btnLoad.Click += (s, e) => LoadPreset(cboPreset.Text);
+        cboPreset.SelectedIndexChanged += (s, e) =>
+        {
+            if (Presets.ContainsKey(cboPreset.Text))
+                LoadPreset(cboPreset.Text, warn: false);
+        };
         tip.SetToolTip(btnLoad, "Aplica o perfil selecionado.");
         p.Controls.Add(btnLoad);
         y += 36;
@@ -701,23 +706,14 @@ public partial class Form1 : Form
         txtCustomQemu.Enabled = custom;
     }
 
-    private void LoadPreset(string name)
+    private void LoadPreset(string name, bool warn = true)
     {
         if (!Presets.TryGetValue(name, out var p)) return;
         var json = JsonSerializer.Serialize(p);
         var cfg = Config.FromJson(json);
         ApplyConfig(cfg);
-        if (name.StartsWith("Teste PXE", StringComparison.OrdinalIgnoreCase))
-        {
-            MessageBox.Show(this,
-                "Este perfil usa TAP (não NAT) para alcançar o servidor PXE interno.\n\n" +
-                "Windows:\n" +
-                "1. Extra → TAP/bridge = OpenVPN TAP-Windows6\n" +
-                "2. Em ncpa.cpl, selecione o TAP e a placa da LAN (cabo) → Ponte de Rede\n" +
-                "3. Boot = Rede/PXE, NIC = e1000\n\n" +
-                "Linux: modo bridge e interface br0 (ou tap0).",
-                "PXE na LAN", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
+        if (warn && name.StartsWith("Teste PXE", StringComparison.OrdinalIgnoreCase))
+            lblStatus.Text = "PXE LAN: TAP + e1000. Servidor 192.168.200.5 — precisa ponte TAP+cabo.";
     }
 
     private void RefreshVmList()
@@ -1062,9 +1058,76 @@ public partial class Form1 : Form
         }
     }
 
+    private static bool HasNetworkBridge()
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "powershell",
+                Arguments = "-NoProfile -Command \"Get-NetAdapter | ForEach-Object { $_.Name + '|' + $_.InterfaceDescription }\"",
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var p = Process.Start(psi);
+            if (p == null) return false;
+            var o = p.StandardOutput.ReadToEnd().ToLowerInvariant();
+            p.WaitForExit(8000);
+            return o.Contains("mac bridge") || o.Contains("ponte de rede") || o.Contains("network bridge");
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private bool PreparePxeLan(Config cfg)
+    {
+        var pxe = cfg.Boot is "n" or "once_n" or "nc" || (cfg.Boot == "custom" && cfg.BootCustom.StartsWith("n"));
+        if (cboPreset.Text.StartsWith("Teste PXE", StringComparison.OrdinalIgnoreCase))
+            pxe = true;
+        if (!pxe) return true;
+        if (string.IsNullOrWhiteSpace(cfg.NetMode) || cfg.NetMode == "user")
+            cfg.NetMode = "tap";
+        if (string.IsNullOrWhiteSpace(cfg.TapIf))
+            cfg.TapIf = "OpenVPN TAP-Windows6";
+        if (string.IsNullOrWhiteSpace(cfg.Nic) || cfg.Nic is "none" or "virtio-net-pci")
+            cfg.Nic = "e1000";
+        SetCombo(cboNetMode, cfg.NetMode);
+        txtTapIf.Text = cfg.TapIf;
+        SetCombo(cboNic, cfg.Nic);
+        if ((cfg.NetMode is "tap" or "bridge") && !HasNetworkBridge())
+        {
+            var r = MessageBox.Show(this,
+                "O QEMU estava em NAT (10.0.2.15) e por isso não vê o PXE em 192.168.200.5.\n\n" +
+                "A VM precisa da mesma LAN do cabo (192.168.200.111).\n" +
+                "Crie a ponte:\n" +
+                "1. Win+R → ncpa.cpl\n" +
+                "2. Ctrl+clique: OpenVPN TAP-Windows6  e  cabo\n" +
+                "3. Botão direito → Ponte de Rede\n\n" +
+                "Sim = abrir ncpa.cpl (depois Iniciar de novo)\n" +
+                "Não = iniciar TAP assim mesmo\n" +
+                "Cancelar = voltar",
+                "PXE 192.168.200.5", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+            if (r == DialogResult.Cancel) return false;
+            if (r == DialogResult.Yes)
+            {
+                try { Process.Start(new ProcessStartInfo("ncpa.cpl") { UseShellExecute = true }); }
+                catch { Process.Start("control", "ncpa.cpl"); }
+                lblStatus.Text = "Crie a ponte TAP+cabo em ncpa.cpl e clique Iniciar";
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void StartVm()
     {
+        if (cboPreset.Text.StartsWith("Teste PXE", StringComparison.OrdinalIgnoreCase))
+            LoadPreset(cboPreset.Text, warn: false);
         var cfg = GetCurrentConfig();
+        if (!PreparePxeLan(cfg)) return;
         cfg.Disk = Rooted(cfg.Disk);
         cfg.Iso = string.IsNullOrWhiteSpace(cfg.Iso) ? "" : Rooted(cfg.Iso);
         cfg.Virtio = string.IsNullOrWhiteSpace(cfg.Virtio) ? "" : Rooted(cfg.Virtio);
@@ -1229,7 +1292,7 @@ public partial class Form1 : Form
                 return;
             }
             var ifn = cfg.TapIf.Contains(' ') && !cfg.TapIf.StartsWith('"') ? $"\"{cfg.TapIf}\"" : cfg.TapIf;
-            var nd = cfg.NetMode == "tap" ? $"tap,id=net0,ifname={ifn}" : $"bridge,id=net0,br={ifn}";
+            var nd = cfg.NetMode == "tap" ? $"tap,id=net0,ifname={ifn},script=no,downscript=no" : $"bridge,id=net0,br={ifn}";
             args.AddRange(new[] { "-netdev", nd, "-device", $"{nicModel},netdev=net0{macOpt}{bootIdx}" });
         }
         else

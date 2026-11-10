@@ -264,7 +264,7 @@ elif net_mode in ("tap", "bridge"):
     ifname = tap_if or ("br0" if net_mode == "bridge" else "tap0")
     if " " in ifname and not ifname.startswith('"'):
         ifname = f'"{ifname}"'
-    nd = f"tap,id=net0,ifname={ifname}" if net_mode == "tap" else f"bridge,id=net0,br={ifname}"
+    nd = f"tap,id=net0,ifname={ifname},script=no,downscript=no" if net_mode == "tap" else f"bridge,id=net0,br={ifname}"
     args += ["-netdev", nd, "-device", f"{nic_model},netdev=net0{mac_opt}{bootidx}"]
 else:
     args += ["-nic", "none"]
