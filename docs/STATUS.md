@@ -4,12 +4,14 @@
 > ("Estado atual", "Pendências" e uma linha no "Log") **no mesmo commit** da mudança. Veja `AGENTS.md`.
 > Se o estado aqui divergir do código, o código vale — corrija este arquivo.
 
-Última atualização: 2026-11-10 (Grok 4.6) — perfil Teste PXE com 4G de RAM.
+Última atualização: 2026-11-10 (Codex) — correção do nome TAP; ponte do host ainda pendente.
 
 ## Objetivo
 Gerenciador gráfico (WinForms) e scripts de máquinas virtuais QEMU, com perfis prontos para Windows, Linux, macOS e outras arquiteturas.
 
 ## Estado atual
+
+- PXE Windows: corrigida a passagem do nome TAP com espaços, removendo aspas literais rejeitadas pelo QEMU.
 | Módulo / área | Estado | Observações |
 |---|---|---|
 | GUI C# WinForms (`programa/QemuManager.cs`) | ✅ | Abas VMs/Principal/Hardware/Extra/Log; perfis; tooltips; iniciar VM |
@@ -35,6 +37,7 @@ Configs das VMs: `%USERPROFILE%\QEMU_Manager_Configs\*.json`.
 Linux: `bash programa/qemu-manager-linux.sh` (python3 + qemu-system + qemu-img). `--self-test` e `--check` disponíveis.
 
 ## Decisões de arquitetura (não reverter sem motivo)
+- 2026-11-10 — Não adicionar aspas internas ao ifname no C#/Python; os lançadores já preservam argumentos com espaços. O log real mostrou aspas como parte do nome TAP.
 - 2026-11-10 — ícones vivem em `programa/Resources/` e entram como `EmbeddedResource` + `ApplicationIcon`; a UI não depende de `app.ico` ao lado do exe.
 - 2026-11-10 — C# WinForms é a versão atual no Windows; o Python permanece como referência.
 - 2026-11-10 — aceleração no Windows é WHPX (`-accel whpx`).
@@ -44,6 +47,7 @@ Linux: `bash programa/qemu-manager-linux.sh` (python3 + qemu-system + qemu-img).
 - 2026-11-10 — repositório GitHub: github.com/hawkinf/qemu-manager.
 
 ## Pendências / riscos conhecidos
+- Ponte TAP+cabo ainda não criada: automação da janela falhou (FrameArrived timeout); netsh bridge install informa que a criação exige Conexões de Rede. Boot DHCP/TFTP ainda não validado.
 - Escopo de código pedido está entregue (GUI C#/Python, Linux, ícones, PXE LAN, GitHub).
 - TPM emulado depende de `swtpm` com socket `./swtpm-sock`.
 - Neste WSL não há `qemu-img`/`qemu-system-*` — o `--self-test` passou; VM real no Linux pede os pacotes QEMU.
@@ -57,6 +61,7 @@ Linux: `bash programa/qemu-manager-linux.sh` (python3 + qemu-system + qemu-img).
 4. Atualize este arquivo e commite junto com a mudança.
 
 ## Log (mais recente primeiro; acrescente uma linha por tarefa)
+- 2026-11-10 — Codex — removidas aspas internas de ifname TAP em C#/Python; ponte do host permanece pendente por falha de captura da UI. Validação: dotnet publish passou; py_compile passou; cópias de uso atualizadas. Testes QEMU headless (monitor/QMP) excederam timeout e foram encerrados, sem confirmar abertura TAP nem boot PXE.
 - 2026-11-10 — Grok 4.6 — Perfil **Teste PXE (rede interna)** com RAM 4G (era 2G). Validar: fechar o Python, abrir de novo, escolher o perfil — Hardware → RAM = 4G.
 - 2026-11-10 — Grok 4.6 — iPXE mostrou `10.0.2.15` / virtio-net: o Iniciar usou o perfil Windows 10 (NAT) em vez do TAP. Combo aplica o perfil na hora; boot PXE força TAP+e1000; se não houver Ponte de Rede, avisa `192.168.200.5` e abre `ncpa.cpl`. Validar: fechar Python, abrir de novo, escolher **Teste PXE (rede interna)** (campos mudam sozinhos), Iniciar — criar a ponte TAP+cabo quando o aviso aparecer.
 - 2026-11-10 — Grok 4.6 — Python: o Notebook com expand empurrava **Iniciar** para fora da janela (aba Extra cresceu com TAP). Agora o rodapé empacota antes; há **▶ Iniciar** na aba Principal e F5. Validar: fechar o Python, `python G:\vm\qemu-manager-definitivo.py`, ver o botão no rodapé e ao lado de Carregar.

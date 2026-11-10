@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
@@ -1291,7 +1291,8 @@ public partial class Form1 : Form
                     "PXE / TAP", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            var ifn = cfg.TapIf.Contains(' ') && !cfg.TapIf.StartsWith('"') ? $"\"{cfg.TapIf}\"" : cfg.TapIf;
+            // ArgumentList preserves spaces; quotes here would become part of the adapter name.
+            var ifn = cfg.TapIf;
             var nd = cfg.NetMode == "tap" ? $"tap,id=net0,ifname={ifn},script=no,downscript=no" : $"bridge,id=net0,br={ifn}";
             args.AddRange(new[] { "-netdev", nd, "-device", $"{nicModel},netdev=net0{macOpt}{bootIdx}" });
         }

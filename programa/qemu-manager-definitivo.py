@@ -899,10 +899,8 @@ class QemuManager:
                     "Linux: tap0 ou br0."
                 )
                 return
-            if " " in ifname and not ifname.startswith('"'):
-                ifname_q = f'"{ifname}"'
-            else:
-                ifname_q = ifname
+            # subprocess receives an argument list; embedded quotes are literal.
+            ifname_q = ifname
             if net_mode == "tap":
                 nd = f"tap,id=net0,ifname={ifname_q},script=no,downscript=no"
             else:

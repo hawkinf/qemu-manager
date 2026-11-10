@@ -46,5 +46,5 @@ Clone git: `G:\vm\programa`. Trabalho do usuário (discos/atalhos): `G:\vm\`. C�
 - WHPX só em guests x86/i386; ARM/RISC-V/PPC usam só `-machine`.
 - NAT (`-nic user`) entrega `10.0.2.15` e não vê o PXE da LAN (`192.168.200.5`). PXE interno pede TAP em ponte com **cabo** (`ncpa.cpl`) ou bridge Linux (`br0`).
 - O combo de perfil aplica os campos na hora (`<<ComboboxSelected>>` / `SelectedIndexChanged`). Boot PXE recusa NAT e força TAP+e1000.
-- ifname TAP com espaço precisa de aspas **dentro** da string do netdev: `ifname="OpenVPN TAP-Windows6"`.
+- ifname TAP com espaço não recebe aspas internas: ArgumentList/subprocess com lista preservam o argumento; aspas internas viram parte literal do nome do adaptador.
 - Não passar `-accel` junto com `-machine ...,accel=` — o QEMU recusa e sai na hora.
