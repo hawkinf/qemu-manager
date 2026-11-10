@@ -162,8 +162,18 @@ class QemuManager:
         self.load_preset("Windows 10 x64")
 
     def create_ui(self):
+        # Rodapé primeiro: senão o Notebook (expand) empurra Iniciar para fora da janela.
+        self.status = ttk.Label(self.root, text="Pronto", relief="sunken", anchor="w")
+        self.status.pack(side="bottom", fill="x")
+        start_bar = ttk.Frame(self.root)
+        start_bar.pack(side="bottom", fill="x", pady=6)
+        btn_start = ttk.Button(start_bar, text="▶ INICIAR MÁQUINA VIRTUAL", command=self.start_vm)
+        btn_start.pack(ipady=6, pady=2)
+        ToolTip(btn_start, "Inicia a máquina virtual com as configurações atuais (F5).")
+        self.root.bind("<F5>", lambda e: self.start_vm())
+
         notebook = ttk.Notebook(self.root)
-        notebook.pack(fill="both", expand=True, padx=8, pady=8)
+        notebook.pack(fill="both", expand=True, padx=8, pady=(8, 0))
 
         # ==================== VMs ====================
         tab_vms = ttk.Frame(notebook, padding=8)
@@ -205,6 +215,9 @@ class QemuManager:
         b2 = ttk.Button(f_preset, text="Salvar como...", command=self.save_current_as_preset)
         b2.pack(side="left", padx=4)
         ToolTip(b2, "Salva a configuração atual com um nome personalizado.")
+        b3 = ttk.Button(f_preset, text="▶ Iniciar", command=self.start_vm)
+        b3.pack(side="left", padx=8)
+        ToolTip(b3, "Inicia a VM com o perfil/campos atuais (mesmo botão do rodapé).")
 
         f_arch = ttk.LabelFrame(tab_main, text="Arquitetura", padding=6)
         f_arch.pack(fill="x", pady=3)
@@ -497,7 +510,7 @@ class QemuManager:
 
         f_extra = ttk.LabelFrame(tab_extra, text="Argumentos extras (qualquer coisa do QEMU)", padding=6)
         f_extra.pack(fill="x", pady=3)
-        self.extra_args = scrolledtext.ScrolledText(f_extra, height=6, width=82)
+        self.extra_args = scrolledtext.ScrolledText(f_extra, height=3, width=82)
         self.extra_args.pack(fill="x")
         ToolTip(self.extra_args, "Argumentos extras livres do QEMU.\nExemplos: -vga virtio -device virtio-rng-pci\n-bios OVMF.fd -smp 4,sockets=1,cores=4")
 
@@ -512,12 +525,6 @@ class QemuManager:
         bo = ttk.Button(f_save, text="Abrir Pasta", command=self.open_config_folder)
         bo.pack(side="left", padx=4)
         ToolTip(bo, "Abre a pasta onde ficam as configurações.")
-
-        btn_start = ttk.Button(self.root, text="▶ INICIAR MÁQUINA VIRTUAL", command=self.start_vm, width=40)
-        btn_start.pack(pady=6)
-        ToolTip(btn_start, "Inicia a máquina virtual com as configurações atuais.")
-        self.status = ttk.Label(self.root, text="Pronto", relief="sunken", anchor="w")
-        self.status.pack(side="bottom", fill="x")
 
         self.on_arch_change()
 

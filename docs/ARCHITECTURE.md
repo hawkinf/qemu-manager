@@ -34,6 +34,7 @@ Clone git: `G:\vm\programa`. Trabalho do usuário (discos/atalhos): `G:\vm\`. C�
 
 ## Convenções
 - Layout WinForms com coordenadas absolutas e `AutoScroll` nas abas.
+- Python: empacotar status + botão Iniciar com `side=bottom` **antes** do Notebook (`expand=True`); senão o botão some da janela.
 - Tooltips via `ToolTip` em todos os controles.
 - Ícones: `AppIcons` (EmbeddedResource `QemuManager.Resources.*`).
 - Argumentos do QEMU via `ProcessStartInfo.ArgumentList`. Extra args: split respeitando aspas duplas.

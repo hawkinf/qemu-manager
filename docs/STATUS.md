@@ -4,7 +4,7 @@
 > ("Estado atual", "Pendências" e uma linha no "Log") **no mesmo commit** da mudança. Veja `AGENTS.md`.
 > Se o estado aqui divergir do código, o código vale — corrija este arquivo.
 
-Última atualização: 2026-11-10 (Grok 4.6) — entrega: handoff/paths, exe em G:\vm, GitHub.
+Última atualização: 2026-11-10 (Grok 4.6) — Python: botão Iniciar visível no rodapé e na aba Principal.
 
 ## Objetivo
 Gerenciador gráfico (WinForms) e scripts de máquinas virtuais QEMU, com perfis prontos para Windows, Linux, macOS e outras arquiteturas.
@@ -18,7 +18,7 @@ Gerenciador gráfico (WinForms) e scripts de máquinas virtuais QEMU, com perfis
 | Recursos avançados QEMU (C#) | ✅ | UEFI/pflash, 9p, kernel/initrd, boot, snapshot, RNG, balloon, TPM, hostfwd |
 | Validação de caminhos | ✅ | Disco/QEMU/ISO/firmware/kernel com mensagens em português |
 | Log da saída do QEMU | ✅ | Aba Log captura stdout/stderr e código de saída |
-| GUI Python (`qemu-manager-definitivo.py`) | ✅ | Referência Tkinter (paridade com o C#); perfil PXE TAP |
+| GUI Python (`qemu-manager-definitivo.py`) | ✅ | Referência Tkinter; Iniciar no rodapé (pack bottom) + aba Principal; F5 |
 | Script Linux | ✅ | `programa/qemu-manager-linux.sh` v1.0 — menu completo, `--self-test` inclui PXE bridge/TAP |
 
 Legenda: ✅ pronto · 🔄 em andamento · ⏳ não iniciado · ⚠️ com problema.
@@ -57,6 +57,7 @@ Linux: `bash programa/qemu-manager-linux.sh` (python3 + qemu-system + qemu-img).
 4. Atualize este arquivo e commite junto com a mudança.
 
 ## Log (mais recente primeiro; acrescente uma linha por tarefa)
+- 2026-11-10 — Grok 4.6 — Python: o Notebook com expand empurrava **Iniciar** para fora da janela (aba Extra cresceu com TAP). Agora o rodapé empacota antes; há **▶ Iniciar** na aba Principal e F5. Validar: fechar o Python, `python G:\vm\qemu-manager-definitivo.py`, ver o botão no rodapé e ao lado de Carregar.
 - 2026-11-10 — Grok 4.6 — Entrega: HANDOFF/AGENTS com paths reais; gitignore das cópias na raiz do clone; exe e Python em `G:\vm\`; push GitHub. Validar: `python G:\vm\qemu-manager-definitivo.py` e https://github.com/hawkinf/qemu-manager
 - 2026-11-10 — Grok 4.6 — Perfil **Teste PXE (rede interna)**: TAP/bridge (não NAT), NIC e1000, boot n, bootindex=1, DiskIf none. Extra ganhou TAP/bridge, MAC, TFTP, bootfile. ifname com espaço vai entre aspas (`ifname="OpenVPN TAP-Windows6"`). Linux: NetMode bridge / br0. Validar: Python/C# → perfil "Teste PXE (rede interna)"; Linux `bash programa/qemu-manager-linux.sh --self-test`.
 - 2026-11-10 — Grok 4.6 — QEMU recusava `-accel whpx` + `-machine q35,accel=whpx` e saía na hora; a GUI Python dizia “VM iniciada”. Agora só `-accel whpx -machine q35`. Se o QEMU morrer, mostra last-qemu.log. PXE usa bootindex=1. Validar: fechar o Python, abrir de novo, Iniciar — tem de abrir a janela do QEMU.
